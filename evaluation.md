@@ -1,6 +1,6 @@
-# StrongARM RL-NRBO Evaluation Guide (SAC & PPO)
+# StrongARM RL-NRBO Evaluation Guide (SAC+NRBO & PPO+NRBO)
 
-This guide provides the standard evaluation matrix and ready-to-run commands for **SAC** and **PPO** using the default **`--workers 8`** and **`--population-size 8`** across **3 seeds (`100`, `200`, `300`)**, along with post-run plotting and candidate validation.
+This guide provides the standard evaluation matrix and ready-to-run commands for **SAC+NRBO** and **PPO+NRBO** using the default **`--workers 8`** and **`--population-size 8`** across **3 seeds (`100`, `200`, `300`)**, along with post-run plotting and candidate validation.
 
 ---
 
@@ -21,12 +21,12 @@ Runtime estimates are calibrated to measured throughput on `W=8` (~`300` SPICE e
 
 | Run # | Algorithm | Seed | `--workers` | `--population-size` | `--episode-length` | `--rl-timesteps` | `--keep` | Run Directory | Best Feasible Score | 45-Corner PVT Pass |
 |---:|---|---:|---:|---:|---:|---:|---:|---|---:|---:|
-| 1 | **SAC** | `100` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
-| 2 | **SAC** | `200` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
-| 3 | **SAC** | `300` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
-| 4 | **PPO** | `100` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
-| 5 | **PPO** | `200` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
-| 6 | **PPO** | `300` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
+| 1 | **SAC+NRBO** | `100` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
+| 2 | **SAC+NRBO** | `200` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
+| 3 | **SAC+NRBO** | `300` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
+| 4 | **PPO+NRBO** | `100` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
+| 5 | **PPO+NRBO** | `200` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
+| 6 | **PPO+NRBO** | `300` | `8` | `8` | `48` | `5760` | `150` | _TBD_ | _TBD_ | _TBD_ |
 
 > **Why `--population-size 8` with `--workers 8`?**
 > Every `reset()` (`8` candidates) and every `step()` (`7` new candidates + `1` cached elite) executes in **1 parallel wave** across 8 CPU cores while giving NRBO proper top-20% elite diversity.
@@ -48,7 +48,7 @@ source .venv/bin/activate
 
 ### Run All 6 Cases Automatically (SAC & PPO × Seeds `100, 200, 300`)
 ```bash
-for algo in SAC PPO; do
+for algo in SAC+NRBO PPO+NRBO; do
   for seed in 100 200 300; do
     python3 optimize_sizing.py \
       --runner ngspice \
@@ -73,7 +73,7 @@ done
 python3 optimize_sizing.py \
   --runner ngspice \
   --netlist netlists/strongarm_5ghz/ \
-  --algorithm SAC \
+  --algorithm SAC+NRBO \
   --population-size 8 \
   --workers 8 \
   --episode-length 48 \
@@ -89,7 +89,7 @@ python3 optimize_sizing.py \
 python3 optimize_sizing.py \
   --runner ngspice \
   --netlist netlists/strongarm_5ghz/ \
-  --algorithm PPO \
+  --algorithm PPO+NRBO \
   --population-size 8 \
   --workers 8 \
   --episode-length 48 \
@@ -106,7 +106,7 @@ python3 optimize_sizing.py \
 
 ### Run All 6 Cases Automatically (SAC & PPO × Seeds `100, 200, 300`)
 ```bash
-for algo in SAC PPO; do
+for algo in SAC+NRBO PPO+NRBO; do
   for seed in 100 200 300; do
     python3 optimize_sizing.py \
       --runner ngspice \
@@ -131,7 +131,7 @@ done
 python3 optimize_sizing.py \
   --runner ngspice \
   --netlist netlists/strongarm_2ghz/ \
-  --algorithm SAC \
+  --algorithm SAC+NRBO \
   --population-size 8 \
   --workers 8 \
   --episode-length 24 \
@@ -147,7 +147,7 @@ python3 optimize_sizing.py \
 python3 optimize_sizing.py \
   --runner ngspice \
   --netlist netlists/strongarm_2ghz/ \
-  --algorithm PPO \
+  --algorithm PPO+NRBO \
   --population-size 8 \
   --workers 8 \
   --episode-length 24 \
@@ -164,12 +164,12 @@ python3 optimize_sizing.py \
 
 ```bash
 # Single run (generates Plots 1–5 + top-5 transient waveforms)
-python3 plot/plot.py --output-dir run/strongarm_5ghz/<sac-run-id>
-python3 plot/plot.py --output-dir run/strongarm_5ghz/<ppo-run-id>
+python3 plot/plot.py --data-dir run/strongarm_5ghz/<sac-run-id>
+python3 plot/plot.py --data-dir run/strongarm_5ghz/<ppo-run-id>
 
 # Side-by-side SAC vs. PPO comparison (e.g., matching seed 100, 200, or 300)
 python3 plot/plot.py \
-  --output-dir run/strongarm_5ghz/<sac-seed100-run-id> run/strongarm_5ghz/<ppo-seed100-run-id>
+  --data-dir run/strongarm_5ghz/<sac-seed100-run-id> run/strongarm_5ghz/<ppo-seed100-run-id>
 ```
 
 Plots are saved automatically to:
@@ -185,13 +185,13 @@ Validate the top-5 candidates from `candidates.csv` across `±1/5/10/100 mV` inp
 
 ```bash
 python3 scripts/validate_candidates.py \
-  --output-dir run/strongarm_5ghz/<sac-run-id> \
+  --data-dir run/strongarm_5ghz/<sac-run-id> \
   --top-k 5 \
   --workers 8 \
   --mc-samples 24
 
 python3 scripts/validate_candidates.py \
-  --output-dir run/strongarm_5ghz/<ppo-run-id> \
+  --data-dir run/strongarm_5ghz/<ppo-run-id> \
   --top-k 5 \
   --workers 8 \
   --mc-samples 24
@@ -200,7 +200,7 @@ python3 scripts/validate_candidates.py \
 You can also validate specific sample IDs from `results.csv` without overwriting `validation/`:
 ```bash
 python3 scripts/validate_candidates.py \
-  --output-dir run/strongarm_5ghz/<run-id> \
+  --data-dir run/strongarm_5ghz/<run-id> \
   --samples 015067 013900 \
   --val-subdir validation_custom \
   --workers 8 \

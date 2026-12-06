@@ -24,9 +24,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--algorithm",
         type=str.upper,
-        choices=("PPO", "SAC"),
-        default="PPO",
-        help="RL controller; NRBO is always the metaheuristic",
+        choices=("PPO+NRBO", "SAC+NRBO", "NRBO", "NRBO-XGB"),
+        default="PPO+NRBO",
+        help="algorithm to run (NRBO and NRBO-XGB are not implemented yet)",
     )
     parser.add_argument("--samples", type=int, default=5, help="number of top measured candidates")
     parser.add_argument("--population-size", type=int, default=4)
@@ -71,6 +71,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="increase progress detail (-v progress, -vv debug)",
     )
     args = parser.parse_args(argv)
+    if args.algorithm in {"NRBO", "NRBO-XGB"}:
+        parser.error(f"{args.algorithm} is not implemented yet")
+
+    controller_algorithm = {
+        "PPO+NRBO": "PPO",
+        "SAC+NRBO": "SAC",
+    }[args.algorithm]
 
     logging.basicConfig(
         level=(logging.WARNING, logging.INFO, logging.DEBUG)[min(args.verbose, 2)],
@@ -85,7 +92,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     run_dir = run_rl_sizing(
         netlist=args.netlist,
         runner_name=args.runner,
-        algorithm=args.algorithm,
+        algorithm=controller_algorithm,
         samples=args.samples,
         seed=args.seed,
         population_size=args.population_size,

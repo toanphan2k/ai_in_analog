@@ -259,13 +259,12 @@ def default_output_path(runs: Sequence[RunData], default_stem: str) -> Path:
 
 
 def build_arg_parser(description: str) -> argparse.ArgumentParser:
-    """Create a shared CLI argument parser supporting --output-dir <run_dir>."""
+    """Create a shared CLI argument parser supporting --data-dir <run_dir>."""
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument(
-        "--output-dir",
         "--data-dir",
         "--csv",
-        dest="output_dir",
+        dest="data_dir",
         nargs="+",
         required=True,
         help="path(s) to run output directory(ies) (e.g. run/strongarm_5ghz/<run_id>) or results.csv file(s)",
