@@ -760,9 +760,8 @@ def validate_run_candidates(
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--output-dir",
         "--data-dir",
-        dest="output_dir",
+        dest="data_dir",
         type=Path,
         required=True,
         help="run output directory containing candidates.csv / results.csv",
@@ -779,7 +778,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--val-subdir",
         type=str,
         default="validation",
-        help="output subdirectory under --output-dir (default: validation)",
+        help="output subdirectory under --data-dir (default: validation)",
     )
     parser.add_argument("--workers", type=int, default=8, help="parallel ngspice workers (default: 8)")
     parser.add_argument("--mc-samples", type=int, default=16, help="Monte-Carlo mismatch samples per candidate (default: 16)")
@@ -789,7 +788,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     validate_run_candidates(
-        args.output_dir,
+        args.data_dir,
         netlist_override=args.netlist,
         top_k=args.top_k,
         samples=args.samples,

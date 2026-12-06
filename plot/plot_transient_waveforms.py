@@ -507,18 +507,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         description=__doc__ or "Plot transient waveforms for top-K best candidates."
     )
     parser.add_argument(
-        "--output-dir",
         "--data-dir",
-        "--csv",
-        dest="output_dir",
+        dest="data_dir",
         nargs="+",
         required=True,
         help="path(s) to run output directory(ies) (e.g. run/strongarm_5ghz/<run_id>) or results.csv file(s)",
     )
     parser.add_argument(
         "-o",
-        "--plot-dir",
-        dest="plot_dir",
+        "--output-dir",
+        dest="output_dir",
         type=Path,
         default=None,
         help=(
@@ -543,8 +541,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--show", action="store_true", help="display plots interactively")
     args = parser.parse_args(argv)
     plot_transient_waveforms(
-        args.output_dir,
-        output_dir=args.plot_dir,
+        args.data_dir,
+        output_dir=args.output_dir,
         top_k=args.top_k,
         overview_cycles=args.overview_cycles,
         title=args.title,

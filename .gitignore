@@ -1,7 +1,10 @@
+# Python cache files
 *__pycache__
 /.venv/
-/run/
 catboost_info
-dataset/*.csv
-dataset/*/
+
+# data directories
+/run/
+/report_result/
+# plot directory
 plot_*/

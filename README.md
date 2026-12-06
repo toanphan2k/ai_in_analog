@@ -7,7 +7,7 @@ surrogate model or pre-collected dataset is used.
 
 ```text
 ai_in_analog/
-  optimize_sizing.py       PPO/SAC + NRBO entry point
+  optimize_sizing.py       PPO+NRBO/SAC+NRBO entry point
   netlists/<design>/       netlist.spice and sizing.yaml
   src/rl_nrbo.py           direct-feedback RL controller and NRBO population search
   src/rl_workflow.py       simulator evaluation, objective/reward, and run artifacts
@@ -37,7 +37,7 @@ installed by pip.
 python3 optimize_sizing.py \
   --runner ngspice \
   --netlist netlists/strongarm_2ghz/ \
-  --algorithm PPO \
+  --algorithm PPO+NRBO \
   --samples 5 \
   --population-size 4 \
   --workers 1 \
@@ -52,7 +52,7 @@ python3 optimize_sizing.py \
 python3 optimize_sizing.py \
   --runner ngspice \
   --netlist netlists/strongarm_2ghz/ \
-  --algorithm SAC \
+  --algorithm SAC+NRBO \
   --samples 5 \
   --population-size 4 \
   --workers 1 \
@@ -221,7 +221,7 @@ mismatch offset bisection:
 
 ```bash
 python3 scripts/validate_candidates.py \
-  --output-dir run/strongarm_5ghz/<run-id> \
+  --data-dir run/strongarm_5ghz/<run-id> \
   --top-k 5 \
   --workers 8 \
   --mc-samples 16
@@ -246,9 +246,9 @@ generate all standard plots together):
 Generate a single plot or all plots from one or more run output directories:
 
 ```bash
-python3 plot/plot_objective_score.py --output-dir run/strongarm_5ghz/<run-id>
-python3 plot/plot_transient_waveforms.py --output-dir run/strongarm_5ghz/<run-id> --top-k 5
-python3 plot/plot.py --output-dir run/strongarm_5ghz/<run-id>
+python3 plot/plot_objective_score.py --data-dir run/strongarm_5ghz/<run-id>
+python3 plot/plot_transient_waveforms.py --data-dir run/strongarm_5ghz/<run-id> --top-k 5
+python3 plot/plot.py --data-dir run/strongarm_5ghz/<run-id>
 ```
 
 Compare multiple runs (e.g., PPO vs. SAC or multiple seeds) on the same axes by passing multiple
@@ -256,7 +256,7 @@ run directories:
 
 ```bash
 python3 plot/plot.py \
-  --output-dir run/strongarm_5ghz/<ppo-run> run/strongarm_5ghz/<sac-run>
+  --data-dir run/strongarm_5ghz/<ppo-run> run/strongarm_5ghz/<sac-run>
 ```
 
 By default, PNGs are saved outside `run/` into the workspace directory:
@@ -265,7 +265,7 @@ By default, PNGs are saved outside `run/` into the workspace directory:
 plot_<algorithm>_seed_<seed>_iteration_<iteration>_<run-time-id>/
 ```
 
-Use `-o/--save-path` (for individual scripts) or `-o/--plot-dir` (for `plot/plot.py` and
+Use `-o/--save-path` (for individual scripts) or `-o/--output-dir` (for `plot/plot.py` and
 `plot/plot_transient_waveforms.py`) to override where PNGs are saved, `--dpi` to adjust
 resolution, and `--show` to open an interactive window.
 
@@ -288,7 +288,7 @@ Resume a run by run ID or full path:
 python3 optimize_sizing.py \
   --runner ngspice \
   --netlist netlists/strongarm_2ghz/ \
-  --algorithm PPO \
+  --algorithm PPO+NRBO \
   --resume run_resume_smoke \
   --rl-timesteps 64 \
   --episode-length 8 \
@@ -305,7 +305,7 @@ For a pipeline smoke test without ngspice, use the synthetic mock runner:
 python3 optimize_sizing.py \
   --runner mock \
   --netlist netlists/strongarm_2ghz/ \
-  --algorithm PPO \
+  --algorithm PPO+NRBO \
   --samples 3 \
   --population-size 4 \
   --rl-timesteps 64 \
@@ -314,5 +314,5 @@ python3 optimize_sizing.py \
 ```
 
 Mock metrics are synthetic and are only for checking the RL/search/dataflow. This branch
-supports PPO and SAC with NRBO; standalone NRBO, supervised regression, MBPO, GRPO, and
-other RL controllers are not implemented.
+supports PPO+NRBO and SAC+NRBO; standalone NRBO, NRBO-XGB, supervised regression, MBPO,
+GRPO, and other RL controllers are not implemented.

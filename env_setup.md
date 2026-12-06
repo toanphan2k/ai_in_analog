@@ -111,7 +111,7 @@ Then run a small real simulation from the repository root:
 python3 optimize_sizing.py \
   --runner ngspice \
   --netlist netlists/strongarm_2ghz/ \
-  --algorithm PPO \
+  --algorithm PPO+NRBO \
   --samples 2 \
   --population-size 4 \
   --rl-timesteps 64 \
@@ -119,6 +119,6 @@ python3 optimize_sizing.py \
   --seed 0
 ```
 
-For off-policy SAC, replace `--algorithm PPO` with `--algorithm SAC`. To exercise the
+For off-policy SAC, replace `--algorithm PPO+NRBO` with `--algorithm SAC+NRBO`. To exercise the
 pipeline without ngspice, use `--runner mock`; those metrics are synthetic and do not
 validate the PDK or simulator installation.

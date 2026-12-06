@@ -109,7 +109,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     plot_objective_score(
-        args.output_dir,
+        args.data_dir,
         output=args.save_path,
         title=args.title,
         dpi=args.dpi,
